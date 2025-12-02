@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دردشة الحب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url('https://z-cdn-media.chatglm.cn/files/f64799eb-20e3-408b-8d0f-b49a50185239.jpg?auth_key=1864657574-f55ad426e36848f5896e8395422f8dcc-0-cf81dfb0b38e6f9f91e25c0a2f988122') no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.1));
+            z-index: 1;
+        }
+
+        /* Login Screen Styles */
+        .login-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 3000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            transition: all 0.5s ease;
+        }
+
+        .login-container.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .login-form {
+            background: linear-gradient(135deg, rgba(255, 100, 50, 0.2), rgba(255, 50, 100, 0.2));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            color: white;
+            text-align: center;
+            animation: modalAppear 0.5s ease;
+        }
+
+        .login-header {
+            margin-bottom: 20px;
+            font-size: 28px;
+            font-weight: 500;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 18px;
+            outline: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            direction: rtl;
+            color: white;
+        }
+
+        .login-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 300;
+        }
+
+        .login-input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 15px 50px rgba(255, 100, 50, 0.3);
+            transform: translateY(-2px);
+            border-color: rgba(255, 100, 50, 0.5);
+        }
+
+        .file-input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .file-input-label {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 18px;
+            color: white;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .file-input-label:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 15px 50px rgba(255, 100, 50, 0.3);
+            transform: translateY(-2px);
+            border-color: rgba(255, 100, 50, 0.5);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #ff6432, #ff3264);
+            color: white;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 50, 100, 0.4);
+        }
+
+        .login-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 50, 100, 0.5);
+        }
+
+        .login-button:active {
+            transform: translateY(0);
+        }
+
+        /* Header Bar Styles */
+        .header-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 20px;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            color: white;
+            font-size: 24px;
+            font-weight: 500;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .header-button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-button:active {
+            transform: translateY(0);
+        }
+
+        .input-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px 40px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent);
+            z-index: 1000;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 20px 30px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 18px;
+            outline: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            direction: rtl;
+            color: white;
+        }
+
+        .message-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 300;
+        }
+
+        .message-input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 15px 50px rgba(255, 100, 50, 0.3);
+            transform: translateY(-2px);
+            border-color: rgba(255, 100, 50, 0.5);
+        }
+
+        .action-button {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 30px rgba(255, 50, 100, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, #ff6432, #ff3264);
+        }
+
+        .record-button {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .action-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .action-button:hover::before {
+            width: 120px;
+            height: 120px;
+        }
+
+        .action-button:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 15px 40px rgba(255, 50, 100, 0.5);
+        }
+
+        .action-button:active {
+            transform: scale(0.95) rotate(-2deg);
+        }
+
+        .recording-indicator {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 16px;
+            margin-left: 15px;
+        }
+
+        .recording-indicator.active {
+            display: flex;
+        }
+
+        .recording-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #ff3b30;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        .messages-area {
+            position: fixed;
+            left: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 500px;
+            max-height: 70vh;
+            overflow-y: auto;
+            padding: 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .message {
+            color: white;
+            font-size: 20px;
+            line-height: 1.6;
+            position: relative;
+            animation: messageAppear 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            padding: 15px 20px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            width: fit-content;
+            max-width: 90%;
+            margin-right: auto;
+        }
+
+        .message:hover {
+            transform: translateX(15px) scale(1.02);
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.9);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .user-name {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .message-time {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 200;
+        }
+
+        .message-time i {
+            font-size: 12px;
+        }
+
+        .audio-message {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .audio-control {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .audio-control:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .audio-control:active {
+            transform: scale(0.95);
+        }
+
+        .audio-progress {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .audio-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6432, #ff3264);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .audio-duration {
+            color: white;
+            font-size: 14px;
+            opacity: 0.8;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateX(-100px) scale(0.5);
+                filter: blur(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: scale(1.5);
+                opacity: 0.3;
+            }
+        }
+
+        .floating-hearts {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .heart {
+            position: absolute;
+            color: rgba(255, 100, 150, 0.6);
+            animation: float 8s infinite ease-in-out;
+            font-size: 25px;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(90vh) rotate(45deg) scale(1);
+            }
+            90% {
+                opacity: 1;
+                transform: translateY(-10vh) rotate(315deg) scale(1);
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(255, 100, 50, 0.2), rgba(255, 50, 100, 0.2));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            color: white;
+            text-align: center;
+            animation: modalAppear 0.5s ease;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: 500;
+        }
+
+        .modal-body {
+            margin-bottom: 30px;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .modal-audio-player {
+            width: 100%;
+            margin: 20px 0;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .modal-button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .send-audio-button {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        .cancel-button {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+        }
+
+        .modal-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Scrollbar Styling */
+        .messages-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages-area::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .messages-area::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, rgba(255, 100, 50, 0.5), rgba(255, 50, 100, 0.5));
+            border-radius: 10px;
+        }
+
+        .messages-area::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, rgba(255, 100, 50, 0.7), rgba(255, 50, 100, 0.7));
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-bar {
+                padding: 10px 15px;
+            }
+
+            .header-title {
+                font-size: 20px;
+            }
+
+            .header-button {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+
+            .input-container {
+                padding: 20px;
+            }
+
+            .messages-area {
+                left: 20px;
+                right: 20px;
+                width: auto;
+                max-width: 400px;
+            }
+
+            .message {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .action-button {
+                width: 60px;
+                height: 60px;
+                font-size: 20px;
+            }
+
+            .message {
+                font-size: 16px;
+            }
+
+            .message-input {
+                font-size: 16px;
+                padding: 15px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-form">
+            <div class="login-header">
+                <i class="fas fa-heart"></i> دردشة الحب
+            </div>
+            <input type="text" class="login-input" id="usernameInput" placeholder="اسم المستخدم" autocomplete="off">
+            <div class="file-input-container">
+                <label for="avatarInput" class="file-input-label">
+                    <i class="fas fa-camera"></i> اختر صورة شخصية
+                </label>
+                <input type="file" id="avatarInput" class="file-input" accept="image/*">
+            </div>
+            <button class="login-button" id="loginButton">
+                <i class="fas fa-sign-in-alt"></i> دخول
+            </button>
+        </div>
+    </div>
+
+    <!-- Header Bar -->
+    <div class="header-bar">
+        <div class="header-title">دردشة الحب</div>
+        <div class="header-buttons">
+            <button class="header-button" id="founderButton">
+                <i class="fas fa-user"></i> مؤسس الموقع
+            </button>
+            <button class="header-button" id="logoutButton">
+                <i class="fas fa-sign-out-alt"></i> خروج
+            </button>
+        </div>
+    </div>
+
+    <div class="floating-hearts" id="floatingHearts"></div>
+    
+    <div class="messages-area" id="messagesArea"></div>
+    
+    <div class="input-container">
+        <input type="text" class="message-input" id="messageInput" placeholder="اكتب رسالتك هنا..." autocomplete="off">
+        <button class="action-button record-button" id="recordButton">
+            <i class="fas fa-microphone"></i>
+        </button>
+        <div class="recording-indicator" id="recordingIndicator">
+            <div class="recording-dot"></div>
+            <span>جاري التسجيل...</span>
+        </div>
+        <button class="action-button send-button" id="sendButton">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+
+    <!-- Audio Recording Modal -->
+    <div class="modal" id="audioModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-microphone"></i> تسجيل صوتي
+            </div>
+            <div class="modal-body">
+                <p>هل تريد إرسال هذا التسجيل الصوتي؟</p>
+                <audio controls class="modal-audio-player" id="audioPlayer"></audio>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-button send-audio-button" id="sendAudioButton">
+                    <i class="fas fa-paper-plane"></i> إرسال
+                </button>
+                <button class="modal-button cancel-button" id="cancelAudioButton">
+                    <i class="fas fa-times"></i> إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-storage-compat.js"></script>
+
+    <script>
+        // Initialize Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfis3pUIAVldnalzNav6DqMuv4hAsQF1M",
+            authDomain: "chat-palestine.firebaseapp.com",
+            projectId: "chat-palestine",
+            storageBucket: "chat-palestine.firebasestorage.app",
+            messagingSenderId: "570176300061",
+            appId: "1:570176300061:web:fc3a9c0a8cdc2cd01352f4",
+            measurementId: "G-8B62TV0DZW"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const storage = firebase.storage();
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const loginContainer = document.getElementById('loginContainer');
+            const usernameInput = document.getElementById('usernameInput');
+            const avatarInput = document.getElementById('avatarInput');
+            const loginButton = document.getElementById('loginButton');
+            const founderButton = document.getElementById('founderButton');
+            const logoutButton = document.getElementById('logoutButton');
+            const messageInput = document.getElementById('messageInput');
+            const sendButton = document.getElementById('sendButton');
+            const recordButton = document.getElementById('recordButton');
+            const recordingIndicator = document.getElementById('recordingIndicator');
+            const messagesArea = document.getElementById('messagesArea');
+            const floatingHearts = document.getElementById('floatingHearts');
+            const audioModal = document.getElementById('audioModal');
+            const audioPlayer = document.getElementById('audioPlayer');
+            const sendAudioButton = document.getElementById('sendAudioButton');
+            const cancelAudioButton = document.getElementById('cancelAudioButton');
+            
+            // Variables
+            let mediaRecorder;
+            let audioChunks = [];
+            let isRecording = false;
+            let audioBlob;
+            let currentUser = {
+                username: '',
+                avatar: null,
+                id: ''
+            };
+            
+            // Check if user is already logged in
+            function checkLoginStatus() {
+                const savedUser = localStorage.getItem('chatUser');
+                if (savedUser) {
+                    currentUser = JSON.parse(savedUser);
+                    loginContainer.classList.add('hidden');
+                    loadMessages();
+                    listenForMessages();
+                }
+            }
+            
+            // Save user data to localStorage
+            function saveUserData() {
+                localStorage.setItem('chatUser', JSON.stringify(currentUser));
+            }
+            
+            // Listen for new messages from Firebase
+            function listenForMessages() {
+                const messagesRef = database.ref('messages');
+                messagesRef.on('value', (snapshot) => {
+                    messagesArea.innerHTML = '';
+                    snapshot.forEach((childSnapshot) => {
+                        const messageData = childSnapshot.val();
+                        if (messageData.type === 'text') {
+                            const message = createMessageFromData(messageData);
+                            messagesArea.appendChild(message);
+                        } else if (messageData.type === 'audio') {
+                            const message = createAudioMessageFromData(messageData);
+                            messagesArea.appendChild(message);
+                        }
+                    });
+                    messagesArea.scrollTop = messagesArea.scrollHeight;
+                });
+            }
+            
+            // Handle login
+            function handleLogin() {
+                const username = usernameInput.value.trim();
+                
+                if (username === '') {
+                    alert('يرجى إدخال اسم المستخدم');
+                    return;
+                }
+                
+                currentUser.username = username;
+                currentUser.id = 'user_' + new Date().getTime();
+                
+                // Handle avatar
+                if (avatarInput.files && avatarInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        currentUser.avatar = e.target.result;
+                        saveUserData();
+                        loginContainer.classList.add('hidden');
+                        loadMessages();
+                        listenForMessages();
+                    };
+                    reader.readAsDataURL(avatarInput.files[0]);
+                } else {
+                    // Use default avatar
+                    currentUser.avatar = 'https://picsum.photos/seed/user123/200/200.jpg';
+                    saveUserData();
+                    loginContainer.classList.add('hidden');
+                    loadMessages();
+                    listenForMessages();
+                }
+            }
+            
+            // Handle logout
+            function handleLogout() {
+                localStorage.removeItem('chatUser');
+                currentUser = {
+                    username: '',
+                    avatar: null,
+                    id: ''
+                };
+                messagesArea.innerHTML = '';
+                loginContainer.classList.remove('hidden');
+                usernameInput.value = '';
+                avatarInput.value = '';
+                
+                // Stop listening for messages
+                database.ref('messages').off();
+            }
+            
+            // Open founder profile
+            function openFounderProfile() {
+                window.open('https://www.facebook.com/profile.php?id=61577304299266', '_blank');
+            }
+            
+            function getCurrentTime() {
+                const now = new Date();
+                return now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+            }
+            
+            function createMessageFromData(messageData) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                
+                // Create message header with user info
+                const messageHeader = document.createElement('div');
+                messageHeader.classList.add('message-header');
+                
+                const userAvatar = document.createElement('img');
+                userAvatar.classList.add('user-avatar');
+                userAvatar.src = messageData.avatar || 'https://picsum.photos/seed/default/200/200.jpg';
+                
+                const userName = document.createElement('div');
+                userName.classList.add('user-name');
+                userName.textContent = messageData.username;
+                
+                messageHeader.appendChild(userAvatar);
+                messageHeader.appendChild(userName);
+                
+                const messageContent = document.createElement('div');
+                messageContent.textContent = messageData.text;
+                
+                const messageTime = document.createElement('div');
+                messageTime.classList.add('message-time');
+                messageTime.innerHTML = `<i class="fas fa-clock"></i> ${messageData.time}`;
+                
+                messageDiv.appendChild(messageHeader);
+                messageDiv.appendChild(messageContent);
+                messageDiv.appendChild(messageTime);
+                
+                return messageDiv;
+            }
+            
+            function createMessage(text) {
+                const messageData = {
+                    type: 'text',
+                    username: currentUser.username,
+                    avatar: currentUser.avatar,
+                    text: text,
+                    time: getCurrentTime(),
+                    userId: currentUser.id
+                };
+                
+                // Save to Firebase
+                const messagesRef = database.ref('messages');
+                const newMessageRef = messagesRef.push();
+                newMessageRef.set(messageData);
+                
+                // Create and add message locally
+                const message = createMessageFromData(messageData);
+                messagesArea.appendChild(message);
+                
+                // Scroll to bottom
+                messagesArea.scrollTop = messagesArea.scrollHeight;
+                
+                // Clear input
+                messageInput.value = '';
+                
+                // Create floating heart effect
+                createFloatingHeart();
+                
+                // Add ripple effect to send button
+                sendButton.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    sendButton.style.transform = '';
+                }, 200);
+            }
+            
+            function createAudioMessageFromData(messageData) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                
+                // Create message header with user info
+                const messageHeader = document.createElement('div');
+                messageHeader.classList.add('message-header');
+                
+                const userAvatar = document.createElement('img');
+                userAvatar.classList.add('user-avatar');
+                userAvatar.src = messageData.avatar || 'https://picsum.photos/seed/default/200/200.jpg';
+                
+                const userName = document.createElement('div');
+                userName.classList.add('user-name');
+                userName.textContent = messageData.username;
+                
+                messageHeader.appendChild(userAvatar);
+                messageHeader.appendChild(userName);
+                
+                const messageContent = document.createElement('div');
+                messageContent.textContent = 'رسالة صوتية';
+                
+                const audioMessage = document.createElement('div');
+                audioMessage.classList.add('audio-message');
+                
+                // Create audio control button
+                const audioControl = document.createElement('button');
+                audioControl.classList.add('audio-control');
+                audioControl.innerHTML = '<i class="fas fa-play"></i>';
+                
+                // Create audio progress bar
+                const audioProgress = document.createElement('div');
+                audioProgress.classList.add('audio-progress');
+                
+                const audioProgressBar = document.createElement('div');
+                audioProgressBar.classList.add('audio-progress-bar');
+                
+                audioProgress.appendChild(audioProgressBar);
+                
+                // Create audio duration display
+                const audioDuration = document.createElement('div');
+                audioDuration.classList.add('audio-duration');
+                audioDuration.textContent = '0:00';
+                
+                // Create audio element (hidden)
+                const audioElement = document.createElement('audio');
+                audioElement.src = messageData.audioUrl;
+                
+                // Add event listeners for audio control
+                audioControl.addEventListener('click', function() {
+                    if (audioElement.paused) {
+                        audioElement.play();
+                        audioControl.innerHTML = '<i class="fas fa-pause"></i>';
+                    } else {
+                        audioElement.pause();
+                        audioControl.innerHTML = '<i class="fas fa-play"></i>';
+                    }
+                });
+                
+                // Update progress bar as audio plays
+                audioElement.addEventListener('timeupdate', function() {
+                    const progress = (audioElement.currentTime / audioElement.duration) * 100;
+                    audioProgressBar.style.width = progress + '%';
+                    
+                    // Update duration display
+                    const currentMinutes = Math.floor(audioElement.currentTime / 60);
+                    const currentSeconds = Math.floor(audioElement.currentTime % 60);
+                    const durationMinutes = Math.floor(audioElement.duration / 60) || 0;
+                    const durationSeconds = Math.floor(audioElement.duration % 60) || 0;
+                    
+                    audioDuration.textContent = `${currentMinutes}:${currentSeconds.toString().padStart(2, '0')} / ${durationMinutes}:${durationSeconds.toString().padStart(2, '0')}`;
+                });
+                
+                // Reset button when audio ends
+                audioElement.addEventListener('ended', function() {
+                    audioControl.innerHTML = '<i class="fas fa-play"></i>';
+                    audioProgressBar.style.width = '0%';
+                });
+                
+                // Allow clicking on progress bar to seek
+                audioProgress.addEventListener('click', function(e) {
+                    const rect = audioProgress.getBoundingClientRect();
+                    const pos = (e.clientX - rect.left) / rect.width;
+                    audioElement.currentTime = pos * audioElement.duration;
+                });
+                
+                audioMessage.appendChild(audioControl);
+                audioMessage.appendChild(audioProgress);
+                audioMessage.appendChild(audioDuration);
+                
+                const messageTime = document.createElement('div');
+                messageTime.classList.add('message-time');
+                messageTime.innerHTML = `<i class="fas fa-clock"></i> ${messageData.time}`;
+                
+                messageDiv.appendChild(messageHeader);
+                messageDiv.appendChild(messageContent);
+                messageDiv.appendChild(audioMessage);
+                messageDiv.appendChild(messageTime);
+                
+                return messageDiv;
+            }
+            
+            function startRecording() {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(stream => {
+                        mediaRecorder = new MediaRecorder(stream);
+                        audioChunks = [];
+                        
+                        mediaRecorder.addEventListener("dataavailable", event => {
+                            audioChunks.push(event.data);
+                        });
+                        
+                        mediaRecorder.addEventListener("stop", () => {
+                            audioBlob = new Blob(audioChunks, { type: 'audio/mp3' });
+                            const audioUrl = URL.createObjectURL(audioBlob);
+                            audioPlayer.src = audioUrl;
+                            
+                            // Stop all tracks on the stream
+                            stream.getTracks().forEach(track => track.stop());
+                            
+                            // Show the modal
+                            audioModal.classList.add('active');
+                        });
+                        
+                        mediaRecorder.start();
+                        isRecording = true;
+                        recordingIndicator.classList.add('active');
+                        recordButton.innerHTML = '<i class="fas fa-stop"></i>';
+                    })
+                    .catch(err => {
+                        console.error("Error accessing microphone:", err);
+                        alert("يرجى السماح بالوصول إلى الميكروفون لتسجيل الصوت.");
+                    });
+            }
+            
+            function stopRecording() {
+                if (mediaRecorder && isRecording) {
+                    mediaRecorder.stop();
+                    isRecording = false;
+                    recordingIndicator.classList.remove('active');
+                    recordButton.innerHTML = '<i class="fas fa-microphone"></i>';
+                }
+            }
+            
+            function sendAudioMessage() {
+                if (audioBlob) {
+                    // Upload audio to Firebase Storage
+                    const storageRef = storage.ref();
+                    const audioRef = storageRef.child(`audio/${currentUser.id}_${new Date().getTime()}.mp3`);
+                    
+                    audioRef.put(audioBlob).then(snapshot => {
+                        // Get download URL
+                        snapshot.ref.getDownloadURL().then(downloadURL => {
+                            // Create message data
+                            const messageData = {
+                                type: 'audio',
+                                username: currentUser.username,
+                                avatar: currentUser.avatar,
+                                audioUrl: downloadURL,
+                                time: getCurrentTime(),
+                                userId: currentUser.id
+                            };
+                            
+                            // Save to Firebase Database
+                            const messagesRef = database.ref('messages');
+                            const newMessageRef = messagesRef.push();
+                            newMessageRef.set(messageData);
+                            
+                            // Create and add message locally
+                            const message = createAudioMessageFromData(messageData);
+                            messagesArea.appendChild(message);
+                            
+                            // Scroll to bottom
+                            messagesArea.scrollTop = messagesArea.scrollHeight;
+                            
+                            // Create floating heart effect
+                            createFloatingHeart();
+                            
+                            // Close the modal
+                            audioModal.classList.remove('active');
+                            
+                            // Reset audio data
+                            audioBlob = null;
+                            audioPlayer.src = '';
+                        });
+                    });
+                }
+            }
+            
+            function cancelAudioMessage() {
+                // Close the modal
+                audioModal.classList.remove('active');
+                
+                // Reset audio data
+                audioBlob = null;
+                audioPlayer.src = '';
+            }
+            
+            function createFloatingHeart() {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 2 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                
+                floatingHearts.appendChild(heart);
+                
+                // Remove heart after animation
+                setTimeout(() => {
+                    heart.remove();
+                }, 8000);
+            }
+            
+            // Load initial messages
+            function loadMessages() {
+                const messagesRef = database.ref('messages');
+                messagesRef.once('value').then((snapshot) => {
+                    snapshot.forEach((childSnapshot) => {
+                        const messageData = childSnapshot.val();
+                        if (messageData.type === 'text') {
+                            const message = createMessageFromData(messageData);
+                            messagesArea.appendChild(message);
+                        } else if (messageData.type === 'audio') {
+                            const message = createAudioMessageFromData(messageData);
+                            messagesArea.appendChild(message);
+                        }
+                    });
+                    messagesArea.scrollTop = messagesArea.scrollHeight;
+                });
+            }
+            
+            // Event listeners
+            loginButton.addEventListener('click', handleLogin);
+            logoutButton.addEventListener('click', handleLogout);
+            founderButton.addEventListener('click', openFounderProfile);
+            sendButton.addEventListener('click', function() {
+                const messageText = messageInput.value.trim();
+                if (messageText !== '') {
+                    createMessage(messageText);
+                }
+            });
+            
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const messageText = messageInput.value.trim();
+                    if (messageText !== '') {
+                        createMessage(messageText);
+                    }
+                }
+            });
+            
+            recordButton.addEventListener('click', function() {
+                if (isRecording) {
+                    stopRecording();
+                } else {
+                    startRecording();
+                }
+            });
+            
+            sendAudioButton.addEventListener('click', sendAudioMessage);
+            cancelAudioButton.addEventListener('click', cancelAudioMessage);
+            
+            // Initialize
+            checkLoginStatus();
+            
+            // Focus on input when page loads
+            if (loginContainer.classList.contains('hidden')) {
+                messageInput.focus();
+            } else {
+                usernameInput.focus();
+            }
+            
+            // Create initial hearts
+            function createInitialHearts() {
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => {
+                        createFloatingHeart();
+                    }, i * 1500);
+                }
+            }
+            
+            createInitialHearts();
+            
+            // Create hearts periodically
+            setInterval(createFloatingHeart, 4000);
+        });
+    </script>
+</body>
+</html>
